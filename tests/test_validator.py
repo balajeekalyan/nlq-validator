@@ -344,6 +344,32 @@ class TestCalibration:
         assert "Threshold" in captured.out
         assert "Suggested threshold" in captured.out
 
+    def test_summary_merges_float_noise_duplicates(self, capsys) -> None:
+        # Cosine similarity can return 0.9999999999999998 for an exact match;
+        # it must not produce a second "1.0000" row with different metrics.
+        from nlq_validator import CalibrationResult
+
+        result = CalibrationResult(
+            in_domain_scores=[1.0, 0.9999999999999998, 0.5],
+            off_domain_scores=[0.0],
+            suggested_threshold=0.5,
+        )
+        result.summary()
+        rows = [
+            line.split()[0]
+            for line in capsys.readouterr().out.splitlines()
+            if line.strip() and line.split()[0].replace(".", "").isdigit()
+        ]
+        assert rows == ["0.0000", "0.5000", "1.0000"]
+
+    def test_threshold_candidates_keep_lowest_of_near_ties(self) -> None:
+        # The kept candidate must not exceed any score it stands for, or
+        # validation (score >= threshold) would reject that score.
+        from nlq_validator.validator import _threshold_candidates
+
+        noisy = 0.9999999999999998
+        assert _threshold_candidates([1.0, noisy, 0.5]) == [0.5, noisy]
+
 
 # ---------------------------------------------------------------------------
 # TestApplyCalibration

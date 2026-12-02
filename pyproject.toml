@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nlq-validator"
-version = "0.1.0"
+version = "0.1.1"
 description = "Lightweight Natural Language Query validator — keep your LLM assistant on-topic"
 readme = "README.md"
 license = "MIT"
